@@ -51,7 +51,7 @@ class MeowCodec:
         return codes_np, latent_np
 
     @torch.no_grad()
-    def decode(self, codes: np.ndarray | torch.Tensor, denoise: bool = True) -> np.ndarray:
+    def decode(self, codes: np.ndarray | torch.Tensor, denoise: bool = True, is_hiss: bool = False) -> np.ndarray:
         """Decode discrete RVQ codes [K, T] back into crisp 24kHz float32 mono waveform."""
         if isinstance(codes, np.ndarray):
             c = torch.from_numpy(codes.astype(np.int64))
@@ -72,5 +72,7 @@ class MeowCodec:
         emb = self.model.quantizer.decode(c)  # [1, 128, T]
         wav = self.model.decoder(emb)[0, 0].cpu().numpy().astype(np.float32)
         if denoise:
-            return denoise_cat_audio(wav, TARGET_SR, strength=0.72, gate_db=-38.0)
+            if is_hiss:
+                return denoise_cat_audio(wav, TARGET_SR, strength=0.25, gate_db=-30.0)
+            return denoise_cat_audio(wav, TARGET_SR, strength=0.90, gate_db=-32.0)
         return normalize_audio(wav, target_peak=0.90)

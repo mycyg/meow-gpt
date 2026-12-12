@@ -596,7 +596,7 @@ class MeowEngine:
                 seed=seed_used + ri * 31,
             )
             c_np = gen_codes_t.cpu().numpy().astype(np.int16)
-            w_np = self.codec.decode(c_np, denoise=True)
+            w_np = self.codec.decode(c_np, denoise=True, is_hiss=(mood_key == "warning"))
             wav_parts.append(w_np)
             code_parts.append(c_np)
             if ri < n_rounds - 1:
@@ -698,15 +698,19 @@ class MeowEngine:
             target_mood_id = target_intent.mood_id
             min_clean_snr = 10.0 if target_intent.mood_key in ("warning", "angry", "yowl", "affection") else 14.0
 
-            # Use the intent's authentic physical prosodic frame window & gentle natural pitch/dynamics envelope!
-            c_min_f, c_max_f, semi_base, gain_base = INTENT_PROSODY_CONTROL.get(
-                target_intent.key, (50, 92, 0.0, 0.92)
+            # Use the intent's authentic physical prosodic frame window scaled gently by clause length!
+            base_min_f, base_max_f, semi_base, gain_base = INTENT_PROSODY_CONTROL.get(
+                target_intent.key, (130, 195, 0.0, 0.92)
             )
+            eff_units = len(clause) if " " not in clause else len(clause.split()) * 2.2
+            len_scale = 0.88 if eff_units <= 6 else (1.14 if eff_units >= 15 else 1.0)
+            c_min_f = int(np.clip(round(base_min_f * len_scale), 84, 210))
+            c_max_f = int(np.clip(round(base_max_f * len_scale), c_min_f + 35, 270))
+            is_hiss_clause = target_intent.mood_key == "warning"
 
             # 32-Intent + 1024-d Semantic Space Cycle-Consistency Guard!
             best_cand = None
-            for attempt in range(8):
-                # Alternate fine-grained 32-intent token & rock-solid parent mood token to maximize 32-intent hit rate!
+            for attempt in range(7):
                 if self.has_intent_tokens and (attempt % 2 == 0 or attempt < 3):
                     use_tok = INTENT_OFFSET + target_intent_id
                 else:
@@ -715,17 +719,16 @@ class MeowEngine:
                     cond_token=use_tok,
                     max_frames=c_max_f,
                     min_frames=c_min_f,
-                    temperature=float(np.clip(temperature - 0.025 * attempt, 0.56, 1.12)),
+                    temperature=float(np.clip(temperature - 0.025 * attempt, 0.58, 1.10)),
                     top_p=0.86,
                     top_k=54,
-                    cfg_scale=float(np.clip(cfg_scale + 0.26 * attempt, 2.3, 4.4)),
+                    cfg_scale=float(np.clip(cfg_scale + 0.25 * attempt, 2.3, 4.3)),
                     repetition_penalty=1.05,
                     seed=seed_used + ci * 37 + attempt * 997,
                 )
                 c_np = codes_t.cpu().numpy().astype(np.int16)
-                w_np = self.codec.decode(c_np, denoise=True)
-                # Apply gentle natural feline prosody shaping (subtle pitch shift & relative intensity)
-                semi_try = semi_base + (0.0 if attempt < 2 else (0.5 if semi_base >= 0 else -0.5))
+                w_np = self.codec.decode(c_np, denoise=True, is_hiss=is_hiss_clause)
+                semi_try = semi_base + (0.0 if attempt < 2 else (0.4 if semi_base >= 0 else -0.4))
                 if abs(semi_try) >= 0.4:
                     w_np = augment_waveform(w_np, TARGET_SR, semitones=semi_try, gain_db=0.0)
                 if gain_base < 0.96:

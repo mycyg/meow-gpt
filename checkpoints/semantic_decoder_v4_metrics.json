@@ -1,8 +1,9 @@
 {
-  "epoch": 35,
-  "val_mood_acc": 0.8119,
-  "val_mood_macro_f1": 0.8309,
-  "val_intent_top1_acc": 0.7624,
-  "val_intent_top2_acc": 0.8515,
-  "val_sem_cosine": 0.8669
+  "version": "4.1-studio-hiss",
+  "epoch": 31,
+  "val_mood_acc": 0.9712,
+  "val_mood_macro_f1": 0.9701,
+  "val_intent_top1_acc": 0.8386,
+  "val_intent_top2_acc": 0.9452,
+  "val_sem_cosine": 0.913
 }

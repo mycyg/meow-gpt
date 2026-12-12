@@ -53,6 +53,9 @@ def main():
 
     nlu_ok, int_t1, int_t2, mood_t1, mood_t2 = 0, 0, 0, 0, 0
     cycs, sems, snrs, lats = [], [], [], []
+    out_wav_dir = ROOT / "data" / "audit_phone_v21"
+    out_wav_dir.mkdir(parents=True, exist_ok=True)
+    import soundfile as sf
 
     for idx, (exp_ik, txt) in enumerate(HARD_TESTS):
         t0 = time.time()
@@ -66,22 +69,26 @@ def main():
         exp_it = INTENT_BY_KEY[exp_ik]
         nlu_ok += int(target_id == exp_it.id)
 
-        min_clean = 10.0 if target_it.mood_key in ("warning", "angry", "yowl", "affection") else 14.0
-        min_f, max_f, semi_base, gain_base = INTENT_PROSODY_CONTROL.get(target_it.key, (50, 92, 0.0, 0.92))
+        is_hiss = target_it.mood_key == "warning"
+        min_clean = 10.0 if target_it.mood_key in ("warning", "angry", "yowl", "affection") else 16.0
+        min_f, max_f, semi_base, gain_base = INTENT_PROSODY_CONTROL.get(target_it.key, (130, 195, 0.0, 0.92))
         best = None
-        for attempt in range(7):
+        for attempt in range(5):
             use_tok = (intent_offset + target_id) if (attempt % 2 == 0 or attempt < 3) else (meta["emo_offset"] + target_it.mood_id)
             codes = run_kv_gen(
                 sess_gpt, meta,
                 cond_token=use_tok,
                 min_f=min_f, max_f=max_f,
-                temp=max(0.56, 0.86 - attempt * 0.025),
-                cfg_scale=min(4.4, 2.4 + attempt * 0.26),
+                temp=max(0.58, 0.86 - attempt * 0.025),
+                cfg_scale=min(4.3, 2.4 + attempt * 0.25),
                 seed=5200 + idx * 100 + attempt * 19,
             )
             wav_raw = sess_dec.run(None, {"codes": codes[:, None, :]})[0][0, 0]
-            wav = denoise_cat_audio(wav_raw, sr=TARGET_SR, strength=0.72, gate_db=-38.0)
-            semi_try = semi_base + (0.0 if attempt < 2 else (0.5 if semi_base >= 0 else -0.5))
+            if is_hiss:
+                wav = denoise_cat_audio(wav_raw, sr=TARGET_SR, strength=0.25, gate_db=-30.0)
+            else:
+                wav = denoise_cat_audio(wav_raw, sr=TARGET_SR, strength=0.90, gate_db=-32.0)
+            semi_try = semi_base + (0.0 if attempt < 2 else (0.4 if semi_base >= 0 else -0.4))
             if abs(semi_try) >= 0.4:
                 wav = augment_waveform(wav, TARGET_SR, semitones=semi_try, gain_db=0.0)
             if gain_base < 0.96:
@@ -103,12 +110,13 @@ def main():
             cyc = float(np.clip(0.50 * ih + 0.28 * sem_cos + 0.22 * float(m_p[target_it.mood_id]), 0.0, 1.0))
             q = cyc + (0.05 if snr >= min_clean else (-0.18 if snr < 6.0 else -0.04))
             if best is None or q > best[0]:
-                best = (q, cyc, sem_cos, snr, i_ord, m_ord)
+                best = (q, cyc, sem_cos, snr, i_ord, m_ord, wav)
             if snr >= min_clean and t1 and sem_cos >= 0.58 and cyc >= 0.78:
                 break
 
         dt_ms = (time.time() - t0) * 1000.0
-        _, cyc, sem_cos, snr, i_ord, m_ord = best
+        _, cyc, sem_cos, snr, i_ord, m_ord, best_wav = best
+        sf.write(out_wav_dir / f"v21_{exp_ik}.wav", best_wav, TARGET_SR)
         hit_i1 = int(i_ord[0]) == exp_it.id
         hit_i2 = exp_it.id in i_ord[:2]
         hit_m1 = int(m_ord[0]) == exp_it.mood_id
@@ -119,7 +127,7 @@ def main():
         tag = "INT1" if hit_i1 else ("INT2" if hit_i2 else ("MOOD" if hit_m1 else "MISS"))
         print(
             f"[{tag}] exp={exp_ik:14s} | qwen_nlu={target_it.key:14s} -> audio_back={INTENTS[int(i_ord[0])].key:14s} "
-            f"| cyc={cyc*100:5.1f}% sem={sem_cos*100:5.1f}% snr={snr:5.1f}dB | {dt_ms:5.0f}ms",
+            f"| dur={len(best_wav)/TARGET_SR:.2f}s | cyc={cyc*100:5.1f}% sem={sem_cos*100:5.1f}% snr={snr:5.1f}dB | {dt_ms:5.0f}ms",
             flush=True,
         )
 

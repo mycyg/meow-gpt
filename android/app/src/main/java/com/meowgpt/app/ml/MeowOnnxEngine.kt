@@ -332,39 +332,39 @@ class MeowOnnxEngine(private val context: Context) {
     private data class ProsodyCtrl(val minF: Int, val maxF: Int, val semi: Float, val gain: Float)
 
     private fun intentProsodyControl(key: String): ProsodyCtrl = when (key) {
-        "food_meal" -> ProsodyCtrl(52, 86, 0.0f, 0.92f)
-        "food_treat" -> ProsodyCtrl(30, 58, 2.4f, 0.90f)
-        "food_water" -> ProsodyCtrl(34, 66, -1.6f, 0.58f)
-        "food_urgent" -> ProsodyCtrl(86, 136, 1.0f, 1.00f)
-        "groom_chin" -> ProsodyCtrl(48, 84, -2.0f, 0.72f)
-        "groom_brush" -> ProsodyCtrl(48, 80, 0.0f, 0.88f)
-        "groom_enough" -> ProsodyCtrl(28, 54, -1.2f, 0.92f)
-        "groom_bath" -> ProsodyCtrl(88, 136, 2.0f, 1.00f)
-        "iso_door" -> ProsodyCtrl(54, 92, 1.8f, 0.96f)
-        "iso_miss" -> ProsodyCtrl(86, 136, -2.0f, 0.82f)
-        "iso_where" -> ProsodyCtrl(48, 82, 1.4f, 0.88f)
-        "iso_play" -> ProsodyCtrl(30, 56, 1.2f, 0.94f)
-        "aff_greet" -> ProsodyCtrl(42, 76, 2.4f, 0.92f)
-        "aff_sleep" -> ProsodyCtrl(82, 132, -2.6f, 0.80f)
-        "aff_praise" -> ProsodyCtrl(46, 80, 0.0f, 0.94f)
-        "aff_forgive" -> ProsodyCtrl(78, 124, -1.2f, 0.62f)
-        "hunt_bird" -> ProsodyCtrl(76, 124, 1.5f, 0.94f)
-        "hunt_bug" -> ProsodyCtrl(28, 54, 2.6f, 0.92f)
-        "hunt_toy" -> ProsodyCtrl(48, 84, 0.8f, 1.00f)
-        "hunt_stalk" -> ProsodyCtrl(44, 78, -1.5f, 0.56f)
-        "yowl_sad" -> ProsodyCtrl(54, 92, -2.0f, 0.62f)
-        "yowl_tired" -> ProsodyCtrl(48, 80, -2.2f, 0.78f)
-        "yowl_pain" -> ProsodyCtrl(56, 96, 2.8f, 0.98f)
-        "yowl_night" -> ProsodyCtrl(92, 142, 0.5f, 1.00f)
-        "warn_furniture" -> ProsodyCtrl(28, 54, 1.4f, 0.95f)
-        "warn_knock" -> ProsodyCtrl(54, 92, 0.0f, 1.00f)
-        "warn_boundary" -> ProsodyCtrl(84, 134, 1.6f, 0.96f)
-        "warn_no_treat" -> ProsodyCtrl(40, 72, -2.4f, 0.84f)
-        "angry_fight" -> ProsodyCtrl(50, 86, -2.2f, 0.98f)
-        "angry_territory" -> ProsodyCtrl(88, 138, -2.6f, 0.94f)
-        "angry_night_zoom" -> ProsodyCtrl(36, 66, 2.5f, 0.98f)
-        "angry_betray" -> ProsodyCtrl(68, 114, 0.8f, 1.00f)
-        else -> ProsodyCtrl(50, 92, 0.0f, 0.92f)
+        "food_meal" -> ProsodyCtrl(132, 196, 0.0f, 0.94f)
+        "food_treat" -> ProsodyCtrl(96, 148, 1.2f, 0.92f)
+        "food_water" -> ProsodyCtrl(102, 156, -0.8f, 0.72f)
+        "food_urgent" -> ProsodyCtrl(168, 240, 0.6f, 1.00f)
+        "groom_chin" -> ProsodyCtrl(128, 188, -1.0f, 0.80f)
+        "groom_brush" -> ProsodyCtrl(132, 192, 0.0f, 0.90f)
+        "groom_enough" -> ProsodyCtrl(96, 148, -0.8f, 0.94f)
+        "groom_bath" -> ProsodyCtrl(166, 236, 1.0f, 1.00f)
+        "iso_door" -> ProsodyCtrl(136, 200, 1.0f, 0.96f)
+        "iso_miss" -> ProsodyCtrl(168, 240, -1.0f, 0.86f)
+        "iso_where" -> ProsodyCtrl(126, 186, 0.8f, 0.90f)
+        "iso_play" -> ProsodyCtrl(104, 160, 0.8f, 0.94f)
+        "aff_greet" -> ProsodyCtrl(118, 176, 1.2f, 0.94f)
+        "aff_sleep" -> ProsodyCtrl(168, 240, -0.6f, 0.88f)
+        "aff_praise" -> ProsodyCtrl(132, 194, 0.0f, 0.94f)
+        "aff_forgive" -> ProsodyCtrl(154, 222, -0.8f, 0.78f)
+        "hunt_bird" -> ProsodyCtrl(156, 228, 0.8f, 0.96f)
+        "hunt_bug" -> ProsodyCtrl(104, 158, 1.2f, 0.94f)
+        "hunt_toy" -> ProsodyCtrl(132, 196, 0.5f, 1.00f)
+        "hunt_stalk" -> ProsodyCtrl(120, 180, -0.8f, 0.72f)
+        "yowl_sad" -> ProsodyCtrl(142, 206, -1.0f, 0.78f)
+        "yowl_tired" -> ProsodyCtrl(136, 198, -1.2f, 0.84f)
+        "yowl_pain" -> ProsodyCtrl(146, 212, 1.2f, 0.98f)
+        "yowl_night" -> ProsodyCtrl(172, 244, 0.4f, 1.00f)
+        "warn_furniture" -> ProsodyCtrl(96, 150, 0.8f, 0.96f)
+        "warn_knock" -> ProsodyCtrl(128, 190, 0.0f, 1.00f)
+        "warn_boundary" -> ProsodyCtrl(160, 232, 0.8f, 0.98f)
+        "warn_no_treat" -> ProsodyCtrl(120, 180, -1.0f, 0.90f)
+        "angry_fight" -> ProsodyCtrl(140, 206, -1.0f, 0.98f)
+        "angry_territory" -> ProsodyCtrl(168, 240, -1.2f, 0.96f)
+        "angry_night_zoom" -> ProsodyCtrl(118, 178, 1.2f, 0.98f)
+        "angry_betray" -> ProsodyCtrl(154, 224, 0.4f, 1.00f)
+        else -> ProsodyCtrl(130, 195, 0.0f, 0.92f)
     }
 
     /** Long-dialogue semantic clause splitter supporting up to 10 clauses (no harsh truncation!). */
@@ -399,7 +399,7 @@ class MeowOnnxEngine(private val context: Context) {
         }
     }
 
-    fun decodeCodes(codes: Array<IntArray>, denoise: Boolean = true): FloatArray {
+    fun decodeCodes(codes: Array<IntArray>, denoise: Boolean = true, isHiss: Boolean = false): FloatArray {
         val T = codes[0].size
         val flat = LongArray(4 * T)
         for (k in 0 until 4) {
@@ -411,7 +411,7 @@ class MeowOnnxEngine(private val context: Context) {
                 val n = wavTensor.info.shape[2].toInt()
                 val raw = FloatArray(n)
                 wavTensor.floatBuffer.get(raw)
-                return if (denoise) AudioDSP.denoiseCatAudio(raw) else AudioDSP.normalizeAudio(raw)
+                return if (denoise) AudioDSP.denoiseCatAudio(raw, isHiss = isHiss) else AudioDSP.normalizeAudio(raw)
             }
         }
     }
@@ -738,8 +738,9 @@ class MeowOnnxEngine(private val context: Context) {
     ): MeowGenResult {
         val t0 = System.currentTimeMillis()
         val condTok = if (moodId == null) uncondId else (emoOffset + moodId)
-        val minF = if (multiMeow) 90 else 45
-        val maxF = if (multiMeow) 185 else 105
+        val isHissMood = moodId == 6
+        val minF = if (multiMeow) 140 else 85
+        val maxF = if (multiMeow) 235 else 145
 
         var bestWav = FloatArray(0)
         var bestCodes = Array(4) { IntArray(0) }
@@ -755,7 +756,7 @@ class MeowOnnxEngine(private val context: Context) {
                 temperature = temperature - attempt * 0.05f,
                 cfgScale = cfgScale + attempt * 0.4f,
             )
-            val wav = decodeCodes(codes, denoise = true)
+            val wav = decodeCodes(codes, denoise = true, isHiss = isHissMood)
             val (_, prof, cls) = classifyAudio(wav)
             val alignHit = if (moodId == null) 1f else cls.probVec[moodId]
             val score = alignHit + (if (prof.snrDb >= 14f) 0.15f else -0.25f)
@@ -811,8 +812,13 @@ class MeowOnnxEngine(private val context: Context) {
             val targetMoodId = targetIntent.moodId
             lastTargetIntent = targetIntent
 
-            val (minF, maxF, semiBase, gainBase) = intentProsodyControl(targetIntent.key)
-            val minCleanSnr = if (targetIntent.moodKey in listOf("warning", "angry", "yowl", "affection")) 10f else 14f
+            val (baseMinF, baseMaxF, semiBase, gainBase) = intentProsodyControl(targetIntent.key)
+            val effUnits = if (clause.contains(' ')) clause.split(' ').size * 2.2f else clause.length.toFloat()
+            val lenScale = if (effUnits <= 6f) 0.88f else if (effUnits >= 15f) 1.14f else 1.0f
+            val minF = (baseMinF * lenScale).toInt().coerceIn(84, 210)
+            val maxF = (baseMaxF * lenScale).toInt().coerceIn(minF + 35, 270)
+            val isHissClause = targetIntent.moodKey == "warning"
+            val minCleanSnr = if (targetIntent.moodKey in listOf("warning", "angry", "yowl", "affection")) 10f else 16f
 
             var chosenW = FloatArray(0)
             var chosenC = Array(4) { IntArray(0) }
@@ -821,17 +827,17 @@ class MeowOnnxEngine(private val context: Context) {
             var chosenBackIntent = targetIntent
             var bestQ = -999f
 
-            for (attempt in 0 until 7) {
+            for (attempt in 0 until 5) {
                 val useTok = if (attempt % 2 == 0 || attempt < 3) (intentOffset + targetIntentId) else (emoOffset + targetMoodId)
                 val codes = generateCodesKV(
                     condToken = useTok,
                     minFrames = minF,
                     maxFrames = maxF,
-                    temperature = (temperature - attempt * 0.025f).coerceAtLeast(0.56f),
-                    cfgScale = (cfgScale + attempt * 0.26f).coerceAtMost(4.4f),
+                    temperature = (temperature - attempt * 0.025f).coerceAtLeast(0.58f),
+                    cfgScale = (cfgScale + attempt * 0.25f).coerceAtMost(4.3f),
                 )
-                val semiTry = semiBase + if (attempt < 2) 0f else (if (semiBase >= 0f) 0.5f else -0.5f)
-                val wav = AudioDSP.shapeProsody(decodeCodes(codes, denoise = true), semiTry, gainBase)
+                val semiTry = semiBase + if (attempt < 2) 0f else (if (semiBase >= 0f) 0.4f else -0.4f)
+                val wav = AudioDSP.shapeProsody(decodeCodes(codes, denoise = true, isHiss = isHissClause), semiTry, gainBase)
                 val (_, prof, cls) = classifyAudio(wav)
 
                 var semDot = 0f

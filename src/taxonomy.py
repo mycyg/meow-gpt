@@ -716,48 +716,47 @@ def intents_as_dicts() -> list[dict]:
 
 
 # Natural per-intent prosodic envelope: (min_frames, max_frames, semitone_shift, gain_scale)
-# Mirrors the exact real-cat acoustic archetypes in assign_prosodic_sub_intent so each of the
-# 32 communicative meanings speaks with its authentic duration, pitch height, and vocal intensity!
+# Tuned for v4.1 studio-clean multi-meow & multi-hiss phrasing (1.3s–3.2s expressive phrases per clause!)
 INTENT_PROSODY_CONTROL: dict[str, tuple[int, int, float, float]] = {
     # Food (0..3)
-    "food_meal":        (52,  86,  0.0, 0.92),
-    "food_treat":       (30,  58, +2.4, 0.90),
-    "food_water":       (34,  66, -1.6, 0.58),
-    "food_urgent":      (86, 136, +1.0, 1.00),
+    "food_meal":        (132, 196,  0.0, 0.94),
+    "food_treat":       ( 96, 148, +1.2, 0.92),
+    "food_water":       (102, 156, -0.8, 0.72),
+    "food_urgent":      (168, 240, +0.6, 1.00),
     # Brushing / Grooming (4..7)
-    "groom_chin":       (48,  84, -2.0, 0.72),
-    "groom_brush":      (48,  80,  0.0, 0.88),
-    "groom_enough":     (28,  54, -1.2, 0.92),
-    "groom_bath":       (88, 136, +2.0, 1.00),
+    "groom_chin":       (128, 188, -1.0, 0.80),
+    "groom_brush":      (132, 192,  0.0, 0.90),
+    "groom_enough":     ( 96, 148, -0.8, 0.94),
+    "groom_bath":       (166, 236, +1.0, 1.00),
     # Isolation / Calling (8..11)
-    "iso_door":         (54,  92, +1.8, 0.96),
-    "iso_miss":         (86, 136, -2.0, 0.82),
-    "iso_where":        (48,  82, +1.4, 0.88),
-    "iso_play":         (30,  56, +1.2, 0.94),
+    "iso_door":         (136, 200, +1.0, 0.96),
+    "iso_miss":         (168, 240, -1.0, 0.86),
+    "iso_where":        (126, 186, +0.8, 0.90),
+    "iso_play":         (104, 160, +0.8, 0.94),
     # Affection / Purr (12..15)
-    "aff_greet":        (42,  76, +2.4, 0.92),
-    "aff_sleep":        (82, 132, -2.6, 0.80),
-    "aff_praise":       (46,  80,  0.0, 0.94),
-    "aff_forgive":      (78, 124, -1.2, 0.62),
+    "aff_greet":        (118, 176, +1.2, 0.94),
+    "aff_sleep":        (168, 240, -0.6, 0.88),
+    "aff_praise":       (132, 194,  0.0, 0.94),
+    "aff_forgive":      (154, 222, -0.8, 0.78),
     # Hunting (16..19)
-    "hunt_bird":        (76, 124, +1.5, 0.94),
-    "hunt_bug":         (28,  54, +2.6, 0.92),
-    "hunt_toy":         (48,  84, +0.8, 1.00),
-    "hunt_stalk":       (44,  78, -1.5, 0.56),
+    "hunt_bird":        (156, 228, +0.8, 0.96),
+    "hunt_bug":         (104, 158, +1.2, 0.94),
+    "hunt_toy":         (132, 196, +0.5, 1.00),
+    "hunt_stalk":       (120, 180, -0.8, 0.72),
     # Yowl / Distress (20..23)
-    "yowl_sad":         (54,  92, -2.0, 0.62),
-    "yowl_tired":       (48,  80, -2.2, 0.78),
-    "yowl_pain":        (56,  96, +2.8, 0.98),
-    "yowl_night":       (92, 142, +0.5, 1.00),
-    # Warning / Defense (24..27)
-    "warn_furniture":   (28,  54, +1.4, 0.95),
-    "warn_knock":       (54,  92,  0.0, 1.00),
-    "warn_boundary":    (84, 134, +1.6, 0.96),
-    "warn_no_treat":    (40,  72, -2.4, 0.84),
+    "yowl_sad":         (142, 206, -1.0, 0.78),
+    "yowl_tired":       (136, 198, -1.2, 0.84),
+    "yowl_pain":        (146, 212, +1.2, 0.98),
+    "yowl_night":       (172, 244, +0.4, 1.00),
+    # Warning / Defense (24..27) — REAL EXPLOSIVE CAT HISSES!
+    "warn_furniture":   ( 96, 150, +0.8, 0.96),
+    "warn_knock":       (128, 190,  0.0, 1.00),
+    "warn_boundary":    (160, 232, +0.8, 0.98),
+    "warn_no_treat":    (120, 180, -1.0, 0.90),
     # Angry / Fighting (28..31)
-    "angry_fight":      (50,  86, -2.2, 0.98),
-    "angry_territory":  (88, 138, -2.6, 0.94),
-    "angry_night_zoom": (36,  66, +2.5, 0.98),
-    "angry_betray":     (68, 114, +0.8, 1.00),
+    "angry_fight":      (140, 206, -1.0, 0.98),
+    "angry_territory":  (168, 240, -1.2, 0.96),
+    "angry_night_zoom": (118, 178, +1.2, 0.98),
+    "angry_betray":     (154, 224, +0.4, 1.00),
 }
 
