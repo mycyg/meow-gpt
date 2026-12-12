@@ -1,0 +1,26 @@
+{
+  "llm_backbone": "Qwen/Qwen3-0.6B",
+  "projector_params": 2693960,
+  "lora_params": 4587520,
+  "train_clips": 4395,
+  "val_clips": 101,
+  "best_val_loss": 0.058,
+  "train_time_s": 448.7,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.7519,
+      "val_loss": 0.1751
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1225,
+      "val_loss": 0.0777
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0664,
+      "val_loss": 0.058
+    }
+  ]
+}

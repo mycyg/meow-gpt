@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mini MeowGPT × Qwen3 · 赛博猫语跨模态实验室</title>
+<style>
+  :root {
+    --bg: #0c0d11;
+    --bg-elev: #14161d;
+    --bg-card: #191c25;
+    --bg-card-2: #1f2330;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-hi: rgba(255, 255, 255, 0.16);
+    --text: #f3f4f8;
+    --text-dim: #9aa2b6;
+    --text-faint: #666e82;
+    --amber: #f59e0b;
+    --coral: #fb7185;
+    --cyan: #38bdf8;
+    --mint: #34d399;
+    --violet: #a78bfa;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(245, 158, 11, 0.09), transparent 40%),
+      radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.08), transparent 38%),
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  }
+
+  .shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 20px 20px 64px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    background: rgba(20, 22, 29, 0.86);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    margin-bottom: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #f59e0b, #fb7185);
+    display: grid; place-items: center; font-size: 22px;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28);
+  }
+  .brand h1 {
+    font-size: 17.5px; margin: 0; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .brand-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; font-family: var(--mono); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-family: var(--mono);
+    padding: 3px 8px; border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14); color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+  .pill.mint { background: rgba(52, 211, 153, 0.12); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.28); }
+  .pill.cyan { background: rgba(56, 189, 248, 0.13); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.3); }
+
+  .tabs {
+    display: inline-flex; gap: 5px; flex-wrap: wrap;
+    background: var(--bg); padding: 5px;
+    border-radius: 13px; border: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-dim);
+    font-family: var(--sans); font-size: 13px; font-weight: 600;
+    padding: 8px 13px; border-radius: 9px; cursor: pointer; transition: all 0.18s ease;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    background: var(--bg-card-2); color: var(--text);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35), inset 0 0 0 1px var(--border-hi);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 18px; align-items: start; }
+  .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 920px) { .grid-2, .grid-equal { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+  }
+  .card-title {
+    font-size: 14px; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin: 0 0 14px 0;
+  }
+  .card-title small { font-weight: 500; font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+
+  textarea.text-input {
+    width: 100%;
+    min-height: 92px;
+    resize: vertical;
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    outline: none;
+    transition: border-color 0.16s ease;
+  }
+  textarea.text-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245,158,11,0.14); }
+
+  .preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+  .preset-chip {
+    background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-dim);
+    padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .preset-chip:hover { color: var(--text); border-color: var(--amber); background: rgba(245,158,11,0.12); }
+
+  .mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 16px; }
+  @media (max-width: 560px) { .mood-grid { grid-template-columns: repeat(2, 1fr); } }
+  .mood-pad {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 10px; text-align: left; cursor: pointer; transition: all 0.16s ease; color: var(--text);
+  }
+  .mood-pad:hover { border-color: var(--border-hi); transform: translateY(-1px); background: var(--bg-card-2); }
+  .mood-pad.active {
+    border-color: var(--pad-color, var(--amber));
+    background: color-mix(in srgb, var(--pad-color, var(--amber)) 14%, var(--bg-card));
+    box-shadow: 0 0 0 1px var(--pad-color, var(--amber)), 0 6px 18px color-mix(in srgb, var(--pad-color, var(--amber)) 20%, transparent);
+  }
+  .mood-pad .mp-top { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; }
+  .mood-pad .mp-en { font-size: 10.5px; font-family: var(--mono); color: var(--text-faint); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mood-tagline {
+    font-size: 12.5px; color: var(--text-dim); background: var(--bg-elev);
+    border-left: 3px solid var(--amber); padding: 9px 12px; border-radius: 0 10px 10px 0;
+    margin-bottom: 16px; line-height: 1.5;
+  }
+
+  .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-bottom: 14px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; }
+  .ctrl label span { font-family: var(--mono); color: var(--text); font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+  input[type="number"], select {
+    width: 100%; background: var(--bg-elev); color: var(--text);
+    border: 1px solid var(--border-hi); border-radius: 9px; padding: 7px 10px;
+    font-family: var(--mono); font-size: 12.5px; outline: none;
+  }
+  select { font-family: var(--sans); }
+
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 14px; font-size: 12.5px; color: var(--text-dim); }
+  .toggle-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .toggle-row input[type="checkbox"] { accent-color: var(--amber); width: 15px; height: 15px; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 11px; padding: 11px 18px; font-size: 14px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: all 0.16s ease; font-family: var(--sans);
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+  .btn-primary {
+    background: linear-gradient(135deg, #f59e0b, #fb7185); color: #0d0e12; flex: 1;
+    box-shadow: 0 6px 22px rgba(245, 158, 11, 0.25);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+  .btn-cyan {
+    background: linear-gradient(135deg, #38bdf8, #818cf8); color: #090c14; flex: 1;
+    box-shadow: 0 6px 22px rgba(56, 189, 248, 0.22);
+  }
+  .btn-cyan:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+  .btn-secondary { background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border-hi); }
+  .btn-secondary:hover:not(:disabled) { background: #282d3e; }
+  .btn-record { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.42); }
+  .btn-record.recording { background: #ef4444; color: #fff; animation: pulseRec 1.1s infinite; }
+  @keyframes pulseRec {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+    50% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+  }
+
+  .viz-box { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 12px; }
+  .viz-label { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-dim); margin-bottom: 7px; font-family: var(--mono); }
+  canvas.viz-canvas { width: 100%; height: 110px; display: block; border-radius: 8px; background: #0a0b0e; }
+  canvas.token-canvas { width: 100%; height: 76px; display: block; border-radius: 8px; background: #0a0b0e; cursor: crosshair; }
+  audio { width: 100%; height: 38px; margin: 6px 0 4px; border-radius: 9px; }
+
+  .meta-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .meta-chip { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-family: var(--mono); color: var(--text-dim); }
+  .meta-chip b { color: var(--text); }
+
+  .prob-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .prob-row { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 9px; font-size: 12px; }
+  .prob-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.06); overflow: hidden; }
+  .prob-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+  .prob-val { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); text-align: right; }
+
+  .translation-bubble {
+    background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(251,113,133,0.10));
+    border: 1px solid rgba(245,158,11,0.28);
+    border-radius: 12px; padding: 12px 14px; margin: 10px 0;
+  }
+  .translation-bubble.qwen {
+    background: linear-gradient(135deg, rgba(56,189,248,0.13), rgba(167,139,250,0.12));
+    border-color: rgba(56,189,248,0.34);
+  }
+  .translation-bubble .tb-head { font-size: 11px; font-family: var(--mono); color: #7dd3fc; margin-bottom: 5px; letter-spacing: 0.02em; }
+  .translation-bubble .tb-quote { font-size: 14.5px; font-weight: 700; color: #f8fafc; margin-bottom: 5px; white-space: pre-line; line-height: 1.55; }
+  .translation-bubble .tb-tip { font-size: 12px; color: var(--text-dim); line-height: 1.55; }
+
+  .history-list { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .hist-item { min-width: 190px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 11px; padding: 9px 11px; font-size: 12px; flex-shrink: 0; }
+  .hist-item audio { height: 30px; margin-top: 6px; }
+
+  .demo-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .demo-chip { background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-dim); padding: 6px 10px; border-radius: 9px; font-size: 12px; cursor: pointer; transition: all 0.15s ease; }
+  .demo-chip:hover { color: var(--text); border-color: var(--border-hi); }
+  .demo-chip.active { color: #fef3c7; border-color: var(--amber); background: rgba(245, 158, 11, 0.16); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 780px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .kpi-num { font-size: 22px; font-weight: 800; font-family: var(--mono); letter-spacing: -0.02em; color: var(--text); }
+  .kpi-label { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  .empty-state {
+    text-align: center; padding: 32px 20px; color: var(--text-dim);
+    border: 1px dashed var(--border-hi); border-radius: 12px; font-size: 13.5px; line-height: 1.7;
+  }
+  .dropzone {
+    border: 1px dashed var(--border-hi); border-radius: 12px; padding: 12px 14px;
+    background: var(--bg-elev); display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .status-banner {
+    display: none; padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 14px;
+    background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fecaca;
+  }
+  .status-banner.show { display: block; }
+  .rec-meter { width: 100%; height: 34px; border-radius: 8px; background: #0a0b0e; display: block; margin-top: 8px; }
+  .disclaimer { margin-top: 22px; text-align: center; font-size: 12px; color: var(--text-faint); line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🐱</div>
+      <div>
+        <h1>
+          Mini MeowGPT × Qwen3
+          <span class="pill cyan" id="pill-qwen">Qwen3-0.6B</span>
+          <span class="pill" id="pill-params">13.8M AudioLM</span>
+          <span class="pill mint" id="pill-device">MPS</span>
+        </h1>
+        <div class="brand-sub">Cross-Modal Text ⇄ Meow LLM · EnCodec 24kHz RVQ-4 · Local Apple Silicon</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="translate">🗣️ 人话 ⇄ 猫语</button>
+      <button class="tab-btn" data-tab="generate">🎛️ 情绪生成台</button>
+      <button class="tab-btn" data-tab="converse">💬 赛博猫猫对线</button>
+      <button class="tab-btn" data-tab="lab">📊 训练档案</button>
+    </nav>
+  </header>
+
+  <div id="global-err" class="status-banner"></div>
+
+  <!-- TAB 1: BIDIRECTIONAL HUMAN <-> CAT TRANSLATOR (QWEN3 CROSS-MODAL) -->
+  <section id="tab-translate" class="panel active">
+    <!-- Part A: Human -> Cat -->
+    <div class="grid-2" style="margin-bottom: 18px;">
+      <div class="card">
+        <h2 class="card-title">🗣️ 人话 → 猫语 <small>QWEN3-0.6B → PERCEIVER BRIDGE → MEOWGPT</small></h2>
+        <textarea id="t2m-text" class="text-input" placeholder="输入任意中文 / 英文 / 日文人话，Qwen3 会把语义隐状态直接投影进猫语生成模型...">乖宝过来吃罐头啦！今天加了个鸡肉冻干！</textarea>
+        <div class="preset-row" id="t2m-presets">
+          <button class="preset-chip" data-text="乖宝过来吃罐头啦！今天加了个鸡肉冻干！">🥫 喊主子干饭</button>
+          <button class="preset-chip" data-text="小可爱快到我怀里来贴贴，呼噜呼噜睡大觉">💗 温柔贴贴呼噜</button>
+          <button class="preset-chip" data-text="快看窗外！飞来一只大胖鸽子，快去抓它！">🪶 窗外有肥鸟</button>
+          <button class="preset-chip" data-text="别挠沙发！滚出去！今天高低跟你干一架！">🔥 炸毛警告</button>
+          <button class="preset-chip" data-text="今天老板又让我加班写周报，好委屈好难过啊">🌙 加班委屈哭诉</button>
+          <button class="preset-chip" data-text="Come here sweetie, time for dinner and tuna treats!">🇬🇧 英文催饭</button>
+          <button class="preset-chip" data-split="1" data-text="乖宝快来吃罐头！吃完一起看窗外的小鸟！但别咬我手！">🎭 三幕长句演讲</button>
+        </div>
+
+        <div class="toggle-row">
+          <label><input type="checkbox" id="t2m-split" checked /> 随文本长度自动分段连说（越长说得越久，最多 6 幕）</label>
+          <label><input type="checkbox" id="t2m-back" checked /> 生成后自动用 Qwen3 听声回译</label>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl">
+            <label>文本引导 CFG <span id="val-t2m-cfg">2.3</span></label>
+            <input type="range" id="t2m-cfg" min="1.0" max="3.8" step="0.1" value="2.3" />
+          </div>
+          <div class="ctrl">
+            <label>撒野度 Temp <span id="val-t2m-temp">0.88</span></label>
+            <input type="range" id="t2m-temp" min="0.55" max="1.25" step="0.02" value="0.88" />
+          </div>
+          <div class="ctrl">
+            <label>单幕时长上限 <span id="val-t2m-dur">3.2s</span></label>
+            <input type="range" id="t2m-dur" min="1.4" max="4.0" step="0.1" value="3.2" />
+          </div>
+          <div class="ctrl">
+            <label>回译输出语言</label>
+            <select id="t2m-back-lang">
+              <option value="zh">🇨🇳 中文自由回译</option>
+              <option value="en">🇬🇧 English Back-Translation</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-t2m">🐾 翻译成猫语（Qwen3 驱动）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🔊 翻译出的猫语 &amp; Qwen3 灵魂回译 <small id="t2m-latency">READY</small></h2>
+        <div id="t2m-empty" class="empty-state">
+          在左侧输入任何一句人话，点击 <b>「🐾 翻译成猫语」</b>！<br/>
+          <b>Qwen3-0.6B</b> 会把你的整句话编码成 1024 维多语言隐状态，经 Perceiver 桥接层直接驱动 <b>Mini MeowGPT</b> 逐 Token 吐出猫叫，随后再交给 <b>Qwen3-LoRA</b> 亲耳听一遍翻回人话检验是否翻车 🌚
+        </div>
+        <div id="t2m-result" style="display:none;">
+          <div class="meta-strip" id="t2m-meta"></div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <audio id="t2m-audio" controls style="flex:1;"></audio>
+            <a id="t2m-dl" class="btn btn-secondary" style="padding:8px 12px; font-size:12px; text-decoration:none;" download="text2meow.wav">⬇️ WAV</a>
+          </div>
+
+          <div class="translation-bubble qwen" id="t2m-back-card"></div>
+
+          <div class="viz-box">
+            <div class="viz-label"><span>生成猫语声纹 · MEL SPECTROGRAM</span><span id="t2m-ac-tag"></span></div>
+            <canvas id="t2m-spec" class="viz-canvas" width="580" height="106"></canvas>
+          </div>
+
+          <div class="viz-box" style="margin-bottom:0;">
+            <div class="viz-label"><span>EnCodec RVQ-4 猫语 Token 矩阵</span><span id="t2m-tok-hover">悬停查看 Token ID</span></div>
+            <canvas id="t2m-tok" class="token-canvas" width="580" height="74"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Part B: Cat -> Human (Qwen3-0.6B + LoRA Multimodal Listener) -->
+    <div class="card">
+      <h2 class="card-title">👂 猫语 → 人话 · Qwen3-0.6B LoRA 多模态听译 <small>ENCODEC LATENTS → AUDIO PROJECTOR → QWEN3-LORA</small></h2>
+      <div class="grid-2">
+        <div>
+          <div class="dropzone">
+            <div class="btn-row">
+              <button class="btn btn-record" id="btn-m2t-rec">🎙️ 录一段猫叫</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                📁 上传猫叫
+                <input type="file" id="m2t-file" accept="audio/*" style="display:none;" />
+              </label>
+            </div>
+            <div id="m2t-src-status" style="font-size:12px; color:var(--text-dim); font-family:var(--mono);">可直接点选下方验证集真猫样本</div>
+          </div>
+          <canvas id="m2t-meter" class="rec-meter" width="520" height="34" style="display:none;"></canvas>
+          <div class="demo-pills" id="m2t-demos"></div>
+
+          <div style="display:grid; grid-template-columns: 1fr auto; gap:10px; align-items:end; margin-top:14px;">
+            <div class="ctrl">
+              <label>Qwen3 输出语言</label>
+              <select id="m2t-lang">
+                <option value="zh">🇨🇳 中文翻译与解读</option>
+                <option value="en">🇬🇧 English Translation</option>
+              </select>
+            </div>
+            <button class="btn btn-cyan" id="btn-m2t" style="height:40px; padding:0 20px;">✨ 让 Qwen3 听懂猫语</button>
+          </div>
+        </div>
+
+        <div>
+          <div id="m2t-empty" class="empty-state" style="padding:26px 16px;">
+            点选一条真猫叫或录一段猫声，让微调后的 <b>Qwen3-0.6B + LoRA</b> 直接听取 EnCodec 连续声学特征，生成自由语言翻译！
+          </div>
+          <div id="m2t-result" style="display:none;">
+            <audio id="m2t-audio" controls></audio>
+            <div class="translation-bubble qwen" id="m2t-qwen-box"></div>
+            <div class="meta-strip" id="m2t-meta"></div>
+            <div class="prob-list" id="m2t-probs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DISCRETE MOOD GENERATE -->
+  <section id="tab-generate" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="card-title">1. 选择猫猫情绪 Prompt <small>CONDITION TOKEN</small></h2>
+        <div class="mood-grid" id="gen-mood-grid"></div>
+        <div class="mood-tagline" id="gen-tagline">点选一种猫猫情绪，让 Mini MeowGPT 逐 Token 生成全新的猫叫。</div>
+
+        <h2 class="card-title" style="margin-top: 6px;">2. 采样参数 <small>AUTOREGRESSIVE DECODING</small></h2>
+        <div class="controls-grid">
+          <div class="ctrl">
+            <label>撒野度 Temperature <span id="val-temp">0.88</span></label>
+            <input type="range" id="gen-temp" min="0.55" max="1.25" step="0.02" value="0.88" />
+          </div>
+          <div class="ctrl">
+            <label>情绪引导 CFG Scale <span id="val-cfg">2.1</span></label>
+            <input type="range" id="gen-cfg" min="1.0" max="3.6" step="0.1" value="2.1" />
+          </div>
+          <div class="ctrl">
+            <label>表达节奏 / 连叫句数</label>
+            <select id="gen-style">
+              <option value="multi" selected>🎵 自然多声连叫（2–4 声）</option>
+              <option value="speech">🎙️ 长篇猫语演说（4–6 声）</option>
+              <option value="single">🐾 单声短叫（1 声）</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label>随机种子 Seed <span>留空随机</span></label>
+            <input type="number" id="gen-seed" placeholder="e.g. 42" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-generate">✨ 生成一条全新猫叫</button>
+          <button class="btn btn-secondary" id="btn-ref-demo" title="播放验证集里同一情绪的真实猫叫作对比">🎧 听真猫对照</button>
+        </div>
+        <div id="ref-audio-wrap" style="display:none; margin-top:12px;">
+          <div class="viz-label"><span id="ref-audio-label">真实猫叫对照</span><span style="color:var(--mint)">REAL CAT</span></div>
+          <audio id="ref-audio" controls></audio>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">3. 生成结果与猫语 Token 流 <small id="gen-latency">READY</small></h2>
+        <div id="gen-empty" class="empty-state">
+          点击左侧 <b>「✨ 生成一条全新猫叫」</b><br/>
+          Mini MeowGPT 会从选定的情绪 Token 出发，用 4 层延迟模式自回归吐出猫语 Token，再由 EnCodec 解码成 24kHz 波形。
+        </div>
+        <div id="gen-result" style="display:none;">
+          <div class="meta-strip" id="gen-meta"></div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <audio id="gen-audio" controls style="flex:1;"></audio>
+            <a id="gen-download" class="btn btn-secondary" style="padding:8px 12px; font-size:12px; text-decoration:none;" download="meowgpt.wav">⬇️ WAV</a>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-label"><span>梅尔频谱声纹 · LOG-MEL SPECTROGRAM (60Hz–9kHz)</span><span id="gen-ac-tag"></span></div>
+            <canvas id="gen-spec-canvas" class="viz-canvas" width="600" height="110"></canvas>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-label"><span>EnCodec RVQ-4 离散猫语 Token 矩阵 (CB0 粗语义 → CB3 细音色)</span><span id="gen-tok-hover">悬停查看 Token ID</span></div>
+            <canvas id="gen-tok-canvas" class="token-canvas" width="600" height="76"></canvas>
+          </div>
+
+          <div class="viz-box" style="margin-bottom:0;">
+            <div class="viz-label"><span>分类器自我校验 · AI 叫得像什么情绪？</span><span id="gen-self-top"></span></div>
+            <div class="translation-bubble" id="gen-self-bubble" style="margin:6px 0 8px;"></div>
+            <div class="prob-list" id="gen-self-probs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;" id="history-card">
+      <h2 class="card-title">📼 本次试听架 <small id="history-count">0 条记录</small></h2>
+      <div class="history-list" id="history-list">
+        <div style="color:var(--text-faint); font-size:12.5px;">生成的猫叫会自动保存在这里，方便随时横向对比回放。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CONVERSE -->
+  <section id="tab-converse" class="panel">
+    <div class="card" style="margin-bottom:18px;">
+      <h2 class="card-title">1. 输入一段猫叫（你可以自己“喵”一声 🌚，或选真猫样本） <small>AUDIO PROMPT</small></h2>
+      <div class="dropzone">
+        <div class="btn-row">
+          <button class="btn btn-record" id="btn-rec">🎙️ 按下录一段猫叫</button>
+          <label class="btn btn-secondary" style="cursor:pointer;">
+            📁 上传音频
+            <input type="file" id="file-upload" accept="audio/*" style="display:none;" />
+          </label>
+        </div>
+        <div id="input-source-status" style="font-size:12.5px; color:var(--text-dim); font-family:var(--mono);">
+          当前未选音频 · 可直接点击下方内置真猫样本
+        </div>
+      </div>
+      <canvas id="rec-meter" class="rec-meter" width="900" height="34" style="display:none;"></canvas>
+
+      <div style="margin-top:6px;">
+        <div style="font-size:12px; color:var(--text-dim); margin-bottom:4px;">或者直接点一条验证集里的真猫叫（模型训练时没见过）：</div>
+        <div class="demo-pills" id="converse-demos"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1.2fr 0.8fr 0.8fr auto; gap:12px; align-items:end; margin-top:16px;">
+        <div class="ctrl">
+          <label>MeowGPT 回话性格</label>
+          <select id="reply-mood-select"></select>
+        </div>
+        <div class="ctrl">
+          <label>回话撒野度 <span id="val-conv-temp">0.92</span></label>
+          <input type="range" id="conv-temp" min="0.55" max="1.25" step="0.02" value="0.92" />
+        </div>
+        <div class="ctrl">
+          <label>引导强度 CFG <span id="val-conv-cfg">2.0</span></label>
+          <input type="range" id="conv-cfg" min="1.0" max="3.4" step="0.1" value="2.0" />
+        </div>
+        <button class="btn btn-primary" id="btn-converse" style="height:42px; padding:0 22px;">💬 听声辨意 &amp; 接话</button>
+      </div>
+    </div>
+
+    <div id="conv-empty" class="empty-state">
+      选一条真猫样本，或者对着麦克风自己学一声猫叫，点 <b>「💬 听声辨意 &amp; 接话」</b>！<br/>
+      系统会同时调用 <b>Qwen3-0.6B + LoRA</b> 与 <b>CatMoodClassifier</b> 解析来意，再把猫叫 Token 喂给 <b>Mini MeowGPT</b> 自回归续写回应。
+    </div>
+
+    <div id="conv-result" style="display:none;">
+      <div class="grid-equal">
+        <div class="card">
+          <h2 class="card-title">👂 听懂来意 · 输入猫叫解析 <small id="conv-in-meta"></small></h2>
+          <audio id="conv-in-audio" controls></audio>
+          <div class="translation-bubble qwen" id="conv-in-qwen" style="display:none;"></div>
+          <div class="translation-bubble" id="conv-in-bubble"></div>
+          <div class="meta-strip" id="conv-in-ac"></div>
+          <div class="viz-box">
+            <div class="viz-label"><span>输入声纹 · MEL SPECTROGRAM</span></div>
+            <canvas id="conv-in-spec" class="viz-canvas" width="520" height="100"></canvas>
+          </div>
+          <div class="viz-label"><span>8 类情绪概率分布</span></div>
+          <div class="prob-list" id="conv-in-probs"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">🤖 MeowGPT 续写回话 <small id="conv-out-meta"></small></h2>
+          <audio id="conv-out-audio" controls></audio>
+          <div class="translation-bubble" id="conv-out-bubble"></div>
+          <div class="meta-strip" id="conv-out-ac"></div>
+          <div class="viz-box">
+            <div class="viz-label"><span>AI 回话声纹 · MEL SPECTROGRAM</span></div>
+            <canvas id="conv-out-spec" class="viz-canvas" width="520" height="100"></canvas>
+          </div>
+          <div class="viz-box">
+            <div class="viz-label"><span>完整自回归接龙：[输入 Token] │ &lt;SEP&gt; │ [MeowGPT 续写 Token]</span></div>
+            <canvas id="conv-chain-tok" class="token-canvas" width="520" height="76"></canvas>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn btn-secondary" id="btn-loop-cat" style="flex:1;">🔁 让 AI 接着这句继续对线！（赛博互喵）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: LAB ARCHIVE -->
+  <section id="tab-lab" class="panel">
+    <div class="kpi-grid" id="lab-kpis"></div>
+    <div class="grid-equal">
+      <div class="card">
+        <h2 class="card-title">📉 Mini MeowGPT &amp; Text2Meow Loss 曲线 <small>CROSS ENTROPY</small></h2>
+        <canvas id="chart-gpt" class="viz-canvas" style="height:220px;" width="540" height="220"></canvas>
+        <div class="meta-strip" id="lab-gpt-details" style="margin-top:12px;"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">🎯 CatMoodClassifier 验证准确率与 Macro-F1 <small>HELD-OUT REAL CATS</small></h2>
+        <canvas id="chart-cls" class="viz-canvas" style="height:220px;" width="540" height="220"></canvas>
+        <div class="meta-strip" id="lab-cls-details" style="margin-top:12px;"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h2 class="card-title">🗂️ 跨模态架构 &amp; 7 大互联网语料统计 <small>QWEN3-0.6B + ENCODEC + MEOWGPT</small></h2>
+      <div id="lab-sources" style="font-size:13px; color:var(--text-dim); line-height:1.85;"></div>
+    </div>
+  </section>
+
+  <footer class="disclaimer">
+    🧪 纯乐子 &amp; 跨模态声学大模型实验 · 全程本地运行于 Apple Silicon（Qwen3-0.6B + EnCodec 24kHz + 自研延迟模式 Mini MeowGPT）<br/>
+    ⚠️ 温馨提示：给家里真猫播放“警戒哈气 / 炸毛对线”类声音可能会让主子以为屋里进了陌生猫而应激，请慎用！
+  </footer>
+</div>
+
+<script>
+const state = {
+  info: null,
+  selectedGenMood: "food",
+  selectedDemoFilename: null,
+  uploadedFile: null,
+  recordedBlob: null,
+  m2tDemoFilename: null,
+  m2tFile: null,
+  m2tBlob: null,
+  lastReplyB64: null,
+  history: [],
+  recordingTarget: null, // "conv" | "m2t" | null
+  audioCtx: null,
+  mediaStream: null,
+  pcmChunks: [],
+  recSampleRate: 48000,
+  analyser: null,
+  meterAnim: null,
+};
+
+const $ = (sel) => document.querySelector(sel);
+
+function showErr(msg) {
+  const el = $("#global-err");
+  if (!msg) { el.classList.remove("show"); el.textContent = ""; return; }
+  el.textContent = "⚠️ " + msg;
+  el.classList.add("show");
+}
+
+function b64ToBlobUrl(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const blob = new Blob([bytes], { type: "audio/wav" });
+  return { url: URL.createObjectURL(blob), blob };
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[s]));
+}
+
+/* ---------- Canvas Renderers ---------- */
+function drawSpectrogram(canvas, grid) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = "#0a0b0e";
+  ctx.fillRect(0, 0, W, H);
+  if (!grid || !grid.length || !grid[0].length) return;
+  const rows = grid.length, cols = grid[0].length;
+  const cw = W / cols, ch = H / rows;
+  for (let r = 0; r < rows; r++) {
+    const y = H - (r + 1) * ch;
+    for (let c = 0; c < cols; c++) {
+      const v = grid[r][c];
+      if (v < 0.04) continue;
+      const R = Math.min(255, Math.floor(20 + 245 * Math.pow(v, 0.72)));
+      const G = Math.min(255, Math.floor(12 + 215 * Math.pow(v, 1.55)));
+      const B = Math.min(255, Math.floor(38 + 145 * Math.sin(v * Math.PI * 0.9)));
+      ctx.fillStyle = `rgb(${R},${G},${B})`;
+      ctx.fillRect(c * cw, y, Math.ceil(cw), Math.ceil(ch));
+    }
+  }
+}
+
+function tokenColor(tok) {
+  const hue = (tok * 137.508) % 360;
+  const sat = 66 + (tok % 24);
+  const lit = 38 + ((tok >> 3) % 28);
+  return `hsl(${hue.toFixed(0)}, ${sat}%, ${lit}%)`;
+}
+
+function drawTokens(canvas, tokens, sepCol = -1) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = "#0a0b0e";
+  ctx.fillRect(0, 0, W, H);
+  if (!tokens || !tokens.length || !tokens[0].length) return;
+  const K = tokens.length, T = tokens[0].length;
+  const padL = 34, plotW = W - padL - 6, rowH = (H - 10) / K;
+  const cellW = Math.max(1.2, plotW / T);
+  ctx.font = "10px ui-monospace, monospace";
+  for (let k = 0; k < K; k++) {
+    const y = 5 + k * rowH;
+    ctx.fillStyle = "#8a94a8";
+    ctx.fillText("CB" + k, 4, y + rowH * 0.68);
+    for (let t = 0; t < T; t++) {
+      const tok = tokens[k][t];
+      ctx.fillStyle = tok < 0 ? "#ffffff" : tokenColor(tok);
+      ctx.fillRect(padL + (t / T) * plotW, y + 1, Math.ceil(cellW), Math.max(2, rowH - 3));
+    }
+  }
+  if (sepCol >= 0) {
+    const sx = padL + (sepCol / T) * plotW;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(sx, 2); ctx.lineTo(sx, H - 2); ctx.stroke();
+  }
+  canvas._tokenMeta = { tokens, padL, plotW, T, K, rowH };
+}
+
+function bindTokenHover(canvas, labelEl) {
+  canvas.addEventListener("mousemove", (e) => {
+    const m = canvas._tokenMeta;
+    if (!m) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const t = Math.floor(((x - m.padL) / m.plotW) * m.T);
+    const k = Math.floor((y - 5) / m.rowH);
+    if (t >= 0 && t < m.T && k >= 0 && k < m.K) {
+      labelEl.textContent = `Frame #${t} (${(t / 75).toFixed(2)}s) · CB${k} = Token #${m.tokens[k][t]}`;
+    }
+  });
+}
+
+function renderProbList(container, probs, limit = 8) {
+  container.innerHTML = "";
+  probs.slice(0, limit).forEach((p) => {
+    const pct = Math.round(p.prob * 100);
+    const row = document.createElement("div");
+    row.className = "prob-row";
+    row.innerHTML = `
+      <div>${p.emoji} ${p.zh_name}</div>
+      <div class="prob-track"><div class="prob-fill" style="width:${Math.max(2, pct)}%; background:${p.color};"></div></div>
+      <div class="prob-val">${pct}%</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function drawLineChart(canvas, seriesList) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = "#0a0b0e";
+  ctx.fillRect(0, 0, W, H);
+  if (!seriesList.length || !seriesList[0].values.length) return;
+  const pad = { l: 44, r: 16, t: 24, b: 28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  let minY = Infinity, maxY = -Infinity;
+  seriesList.forEach(s => s.values.forEach(v => { minY = Math.min(minY, v); maxY = Math.max(maxY, v); }));
+  const span = Math.max(1e-4, maxY - minY);
+  minY -= span * 0.08; maxY += span * 0.08;
+
+  ctx.strokeStyle = "rgba(255,255,255,0.07)";
+  ctx.lineWidth = 1;
+  ctx.font = "10px ui-monospace, monospace";
+  ctx.fillStyle = "#7a8398";
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (ph * i) / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText((maxY - ((maxY - minY) * i) / 4).toFixed(2), 4, y + 3);
+  }
+  seriesList.forEach((s, si) => {
+    const n = s.values.length;
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    s.values.forEach((v, idx) => {
+      const x = pad.l + (idx / Math.max(1, n - 1)) * pw;
+      const y = pad.t + ((maxY - v) / (maxY - minY)) * ph;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = s.color;
+    ctx.fillRect(pad.l + si * 145, 7, 10, 10);
+    ctx.fillStyle = "#d5dbe8";
+    ctx.fillText(s.name, pad.l + si * 145 + 14, 15);
+  });
+  ctx.fillStyle = "#6b7388";
+  ctx.fillText("Epoch 1", pad.l, H - 8);
+  ctx.fillText("Epoch " + seriesList[0].values.length, W - pad.r - 48, H - 8);
+}
+
+/* ---------- Pure JS WAV Recorder ---------- */
+function encodeWavPCM16(samples, sampleRate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, samples.length * 2, true);
+  let offset = 44;
+  for (let i = 0; i < samples.length; i++, offset += 2) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return new Blob([view], { type: "audio/wav" });
+}
+
+async function toggleRecording(target) {
+  const isConv = target === "conv";
+  const btn = isConv ? $("#btn-rec") : $("#btn-m2t-rec");
+  const meter = isConv ? $("#rec-meter") : $("#m2t-meter");
+  const statusEl = isConv ? $("#input-source-status") : $("#m2t-src-status");
+
+  if (!state.recordingTarget) {
+    showErr("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      const proc = ctx.createScriptProcessor(4096, 1, 1);
+
+      state.pcmChunks = [];
+      state.recSampleRate = ctx.sampleRate;
+      state.audioCtx = ctx;
+      state.mediaStream = stream;
+      state.analyser = analyser;
+
+      proc.onaudioprocess = (e) => {
+        if (!state.recordingTarget) return;
+        state.pcmChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      };
+      src.connect(analyser); analyser.connect(proc); proc.connect(ctx.destination);
+
+      state.recordingTarget = target;
+      btn.classList.add("recording");
+      btn.textContent = "⏹️ 点击停止录音...";
+      meter.style.display = "block";
+      drawLiveMeter(meter);
+    } catch (err) {
+      showErr("无法打开麦克风（请检查权限，或直接点选内置真猫样本）：" + err.message);
+    }
+  } else if (state.recordingTarget === target) {
+    state.recordingTarget = null;
+    btn.classList.remove("recording");
+    btn.textContent = isConv ? "🎙️ 按下录一段猫叫" : "🎙️ 录一段猫叫";
+    cancelAnimationFrame(state.meterAnim);
+    meter.style.display = "none";
+
+    if (state.mediaStream) state.mediaStream.getTracks().forEach(t => t.stop());
+    if (state.audioCtx) state.audioCtx.close();
+
+    const totalLen = state.pcmChunks.reduce((acc, a) => acc + a.length, 0);
+    const merged = new Float32Array(totalLen);
+    let pos = 0;
+    for (const c of state.pcmChunks) { merged.set(c, pos); pos += c.length; }
+    const wavBlob = encodeWavPCM16(merged, state.recSampleRate);
+    const sec = (totalLen / state.recSampleRate).toFixed(2);
+
+    if (isConv) {
+      state.recordedBlob = wavBlob;
+      state.uploadedFile = null;
+      state.selectedDemoFilename = null;
+      document.querySelectorAll("#converse-demos .demo-chip").forEach(el => el.classList.remove("active"));
+    } else {
+      state.m2tBlob = wavBlob;
+      state.m2tFile = null;
+      state.m2tDemoFilename = null;
+      document.querySelectorAll("#m2t-demos .demo-chip").forEach(el => el.classList.remove("active"));
+    }
+    statusEl.textContent = `🎙️ 已录制麦克风猫叫 (${sec}s WAV)`;
+  }
+}
+
+function drawLiveMeter(canvas) {
+  if (!state.recordingTarget || !state.analyser) return;
+  const ctx = canvas.getContext("2d");
+  const data = new Uint8Array(state.analyser.frequencyBinCount);
+  state.analyser.getByteTimeDomainData(data);
+  ctx.fillStyle = "#0a0b0e";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "#fb7185";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < data.length; i++) {
+    const x = (i / data.length) * canvas.width;
+    const y = (data[i] / 255) * canvas.height;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  state.meterAnim = requestAnimationFrame(() => drawLiveMeter(canvas));
+}
+
+/* ---------- Init & Info ---------- */
+async function loadInfo() {
+  const res = await fetch("/api/info");
+  const data = await res.json();
+  state.info = data;
+
+  const gptParams = data.meowgpt_metrics?.num_parameters || 0;
+  $("#pill-params").textContent = (gptParams / 1e6).toFixed(1) + "M AudioLM";
+  $("#pill-device").textContent = (data.device || "cpu").toUpperCase();
+  $("#pill-qwen").textContent = data.llm_id ? data.llm_id.split("/").pop() : "Audio-Only";
+
+  // Mood Pads
+  const grid = $("#gen-mood-grid");
+  grid.innerHTML = "";
+  const allPads = [
+    ...data.moods,
+    { key: "free", zh_name: "自由发挥", en_name: "Unconditional", emoji: "🎲", color: "#94a3b8", tagline: "不给任何情绪提示，让模型凭先验分布自由涌现一段猫叫。" }
+  ];
+  allPads.forEach((m) => {
+    const btn = document.createElement("button");
+    btn.className = "mood-pad" + (m.key === state.selectedGenMood ? " active" : "");
+    btn.style.setProperty("--pad-color", m.color);
+    btn.innerHTML = `<div class="mp-top">${m.emoji} ${m.zh_name}</div><div class="mp-en">${m.en_name}</div>`;
+    btn.onclick = () => {
+      state.selectedGenMood = m.key;
+      document.querySelectorAll(".mood-pad").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+      $("#gen-tagline").textContent = m.tagline;
+      $("#gen-tagline").style.borderLeftColor = m.color;
+    };
+    grid.appendChild(btn);
+  });
+  $("#gen-tagline").textContent = data.moods[0].tagline;
+
+  // Reply selector
+  const sel = $("#reply-mood-select");
+  sel.innerHTML = `
+    <option value="auto">✨ 智能安抚推荐（按行为学安全回复）</option>
+    <option value="free">🎲 让 MeowGPT 自由接话（无约束续写）</option>
+  `;
+  data.moods.forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m.key;
+    opt.textContent = `${m.emoji} ${m.zh_name}（指定回话性格）`;
+    sel.appendChild(opt);
+  });
+
+  // Demo chips (for both Converse and Meow->Text)
+  const buildDemoChips = (containerSel, onSelect) => {
+    const wrap = $(containerSel);
+    wrap.innerHTML = "";
+    (data.demo_samples || []).forEach((d, idx) => {
+      const chip = document.createElement("button");
+      chip.className = "demo-chip" + (idx === 0 ? " active" : "");
+      chip.textContent = `${d.emoji} ${d.mood_zh} (${d.duration_s}s)`;
+      chip.onclick = () => {
+        document.querySelectorAll(`${containerSel} .demo-chip`).forEach(el => el.classList.remove("active"));
+        chip.classList.add("active");
+        onSelect(d);
+      };
+      wrap.appendChild(chip);
+      if (idx === 0) onSelect(d);
+    });
+  };
+
+  buildDemoChips("#converse-demos", (d) => {
+    state.selectedDemoFilename = d.filename;
+    state.uploadedFile = null;
+    state.recordedBlob = null;
+    $("#input-source-status").textContent = `🐱 已选真猫样本：${d.label} (${d.duration_s}s)`;
+  });
+
+  buildDemoChips("#m2t-demos", (d) => {
+    state.m2tDemoFilename = d.filename;
+    state.m2tFile = null;
+    state.m2tBlob = null;
+    $("#m2t-src-status").textContent = `🐱 已选真猫样本：${d.label} (${d.duration_s}s)`;
+  });
+
+  renderLabArchive(data);
+}
+
+/* ---------- Action 1: Text -> Meow (+ Qwen3 Back-Translation) ---------- */
+async function runTextToMeow() {
+  showErr("");
+  const txt = $("#t2m-text").value.trim();
+  if (!txt) { showErr("先输入一句想翻成猫语的人话吧～"); return; }
+  const btn = $("#btn-t2m");
+  btn.disabled = true;
+  btn.textContent = "⏳ Qwen3 编码语义 & 逐 Token 吐猫语...";
+  try {
+    const res = await fetch("/api/text-to-meow", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: txt,
+        temperature: parseFloat($("#t2m-temp").value),
+        cfg_scale: parseFloat($("#t2m-cfg").value),
+        max_seconds: parseFloat($("#t2m-dur").value),
+        split_clauses: $("#t2m-split").checked,
+        back_translate: $("#t2m-back").checked,
+        back_lang: $("#t2m-back-lang").value,
+      }),
+    });
+    if (!res.ok) {
+      const errObj = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(errObj.detail || res.statusText);
+    }
+    const d = await res.json();
+    $("#t2m-empty").style.display = "none";
+    $("#t2m-result").style.display = "block";
+    $("#t2m-latency").textContent = `${d.gen_ms} ms · SEED ${d.seed_used}`;
+
+    const { url } = b64ToBlobUrl(d.audio_b64);
+    const audioEl = $("#t2m-audio");
+    audioEl.src = url;
+    audioEl.play().catch(() => {});
+    const dl = $("#t2m-dl");
+    dl.href = url;
+    dl.download = `qwen3_meow_${d.seed_used}.wav`;
+
+    const clauseBadges = (d.clauses || []).length > 1
+      ? `<div class="meta-chip">分幕数: <b>${d.clauses.length} 幕</b></div>`
+      : `<div class="meta-chip">目标原意: <b>${escapeHtml(d.clauses?.[0]?.target_intent || "—")}</b></div>`;
+    $("#t2m-meta").innerHTML = `
+      ${clauseBadges}
+      <div class="meta-chip">🎯 原意一致: <b style="color:var(--mint)">${d.cycle_consistency_pct ?? "—"}%</b></div>
+      <div class="meta-chip">🧬 语义还原: <b style="color:var(--cyan)">${d.semantic_similarity_pct ?? "—"}%</b></div>
+      <div class="meta-chip">🎙️ 清晰度: <b>${d.snr_db ?? "—"} dB</b></div>
+      <div class="meta-chip">猫语时长: <b>${d.duration_s}s</b></div>
+      <div class="meta-chip">🧠 记忆: <b>${d.memory_turns ?? 1} 轮</b></div>
+    `;
+    $("#t2m-ac-tag").textContent = d.acoustic.intonation;
+
+    const cls = d.classification;
+    const backTxt = d.qwen_back_translation
+      ? escapeHtml(d.qwen_back_translation)
+      : (cls.original_meaning ? escapeHtml(cls.original_meaning) : `【${cls.top_mood.zh_name}】“${escapeHtml(cls.translation)}”`);
+    const clauseRows = (d.clauses || []).map(
+      (c, idx) => `<div>${idx + 1}. 「${escapeHtml(c.clause)}」 → <b>${escapeHtml(c.target_intent || c.target_mood)}</b> → 盲听还原：<b>${escapeHtml(c.back_intent || c.back_mood)}</b>（一致 ${c.cycle_pct}% / 语义 ${c.sem_cos_pct ?? "—"}%）</div>`
+    ).join("");
+    $("#t2m-back-card").innerHTML = `
+      <div class="tb-head">🔁 QWEN3-EMBEDDING-0.6B + 32 原意盲听还原检验 · 仅听生成的 WAV 音频：</div>
+      <div class="tb-quote" style="white-space:pre-line;line-height:1.6">${backTxt}</div>
+      <div class="tb-tip" style="margin-top:8px">你的原话：「${escapeHtml(d.input_text)}」 ｜ 声学原意：<b>${cls.top_intent ? `${cls.top_intent.emoji} ${cls.top_intent.zh_name} (${Math.round(cls.top_intent.prob * 100)}%)` : `${cls.top_mood.emoji} ${cls.top_mood.zh_name}`}</b></div>
+      ${clauseRows ? `<div class="tb-tip" style="margin-top:6px;line-height:1.55">${clauseRows}</div>` : ""}
+    `;
+
+    drawSpectrogram($("#t2m-spec"), d.spectrogram);
+    drawTokens($("#t2m-tok"), d.tokens);
+  } catch (err) {
+    showErr("人话转猫语失败：" + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🐾 翻译成猫语（Qwen3 驱动）";
+  }
+}
+
+/* ---------- Action 2: Meow -> Text (Qwen3-0.6B + LoRA) ---------- */
+async function runMeowToText() {
+  showErr("");
+  const btn = $("#btn-m2t");
+  btn.disabled = true;
+  btn.textContent = "⏳ Qwen3 听声思考中...";
+  try {
+    const fd = new FormData();
+    if (state.m2tBlob) fd.append("file", state.m2tBlob, "mic_m2t.wav");
+    else if (state.m2tFile) fd.append("file", state.m2tFile, state.m2tFile.name);
+    else if (state.m2tDemoFilename) fd.append("demo_filename", state.m2tDemoFilename);
+    else throw new Error("请先录音、上传音频或点选一条内置真猫样本");
+    fd.append("lang", $("#m2t-lang").value);
+
+    const res = await fetch("/api/meow-to-text", { method: "POST", body: fd });
+    if (!res.ok) {
+      const errObj = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(errObj.detail || res.statusText);
+    }
+    const d = await res.json();
+    $("#m2t-empty").style.display = "none";
+    $("#m2t-result").style.display = "block";
+
+    const { url } = b64ToBlobUrl(d.audio_b64);
+    $("#m2t-audio").src = url;
+    $("#m2t-qwen-box").innerHTML = `
+      <div class="tb-head">🧠 QWEN3 + 32 原意分段声学解码（${d.gen_ms} ms · ${(d.segments || []).length || 1} 段）</div>
+      <div class="tb-quote" style="white-space:pre-line;line-height:1.6">${escapeHtml(d.qwen_translation || d.classification.original_meaning || d.classification.translation)}</div>
+    `;
+    $("#m2t-meta").innerHTML = `
+      <div class="meta-chip">时长: <b>${d.duration_s}s</b></div>
+      <div class="meta-chip">基频: <b>${d.acoustic.pitch_hz || "—"} Hz</b></div>
+      <div class="meta-chip">语调: <b>${d.acoustic.intonation}</b></div>
+    `;
+    renderProbList($("#m2t-probs"), d.classification.probabilities, 4);
+  } catch (err) {
+    showErr("猫语听译失败：" + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✨ 让 Qwen3 听懂猫语";
+  }
+}
+
+/* ---------- Action 3: Discrete Mood Generate ---------- */
+async function runGenerate() {
+  showErr("");
+  const btn = $("#btn-generate");
+  btn.disabled = true;
+  btn.textContent = "⏳ 正在逐 Token 吐猫语...";
+  try {
+    const seedRaw = $("#gen-seed").value.trim();
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mood_key: state.selectedGenMood,
+        temperature: parseFloat($("#gen-temp").value),
+        cfg_scale: parseFloat($("#gen-cfg").value),
+        max_seconds: 3.4,
+        phrase_style: $("#gen-style").value,
+        seed: seedRaw ? parseInt(seedRaw, 10) : null,
+      }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const d = await res.json();
+
+    $("#gen-empty").style.display = "none";
+    $("#gen-result").style.display = "block";
+    $("#gen-latency").textContent = `${d.gen_ms} ms · SEED ${d.seed_used}`;
+
+    const { url } = b64ToBlobUrl(d.audio_b64);
+    const audioEl = $("#gen-audio");
+    audioEl.src = url;
+    audioEl.play().catch(() => {});
+    const dl = $("#gen-download");
+    dl.href = url;
+    dl.download = `meowgpt_${d.requested_mood}_${d.seed_used}.wav`;
+
+    $("#gen-meta").innerHTML = `
+      <div class="meta-chip">Prompt: <b>${d.requested_label}</b></div>
+      <div class="meta-chip">时长: <b>${d.duration_s}s</b></div>
+      <div class="meta-chip">RVQ Tokens: <b>${d.n_tokens}</b> (${d.n_frames}帧×4层)</div>
+      <div class="meta-chip">主音高: <b>${d.acoustic.pitch_hz || "—"} Hz</b></div>
+    `;
+    $("#gen-ac-tag").textContent = d.acoustic.intonation;
+    drawSpectrogram($("#gen-spec-canvas"), d.spectrogram);
+    drawTokens($("#gen-tok-canvas"), d.tokens);
+
+    const cls = d.classification;
+    $("#gen-self-top").textContent = `判定：${cls.top_mood.emoji} ${cls.top_mood.zh_name} (${Math.round(cls.top_mood.prob * 100)}%)`;
+    $("#gen-self-bubble").innerHTML = `
+      <div class="tb-quote">“${escapeHtml(cls.translation)}”</div>
+      <div class="tb-tip">${escapeHtml(cls.ethology_tip)}</div>
+    `;
+    renderProbList($("#gen-self-probs"), cls.probabilities, 4);
+
+    state.history.unshift({ label: d.requested_label, seed: d.seed_used, dur: d.duration_s, selfMood: `${cls.top_mood.emoji} ${cls.top_mood.zh_name}`, url });
+    renderHistory();
+  } catch (err) {
+    showErr("生成失败：" + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✨ 生成一条全新猫叫";
+  }
+}
+
+function renderHistory() {
+  const list = $("#history-list");
+  $("#history-count").textContent = `${state.history.length} 条记录`;
+  list.innerHTML = "";
+  state.history.slice(0, 10).forEach((h) => {
+    const div = document.createElement("div");
+    div.className = "hist-item";
+    div.innerHTML = `
+      <div style="font-weight:700;">${h.label}</div>
+      <div style="font-size:11px; color:var(--text-dim); font-family:var(--mono); margin-top:2px;">${h.dur}s · 自检:${h.selfMood} · #${h.seed}</div>
+      <audio controls src="${h.url}"></audio>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function playReferenceDemo() {
+  if (!state.info || !state.info.demo_samples.length) return;
+  const targetMood = state.selectedGenMood === "free" ? "food" : state.selectedGenMood;
+  const match = state.info.demo_samples.find(d => d.mood_key === targetMood) || state.info.demo_samples[0];
+  $("#ref-audio-wrap").style.display = "block";
+  $("#ref-audio-label").textContent = `真实猫叫对照 · ${match.label} (${match.duration_s}s)`;
+  const el = $("#ref-audio");
+  el.src = `/api/demo/${encodeURIComponent(match.filename)}`;
+  el.play().catch(() => {});
+}
+
+/* ---------- Action 4: Converse ---------- */
+async function runConverse(customBlob = null) {
+  showErr("");
+  const btn = $("#btn-converse");
+  btn.disabled = true;
+  btn.textContent = "⏳ 解析猫语 & 续写中...";
+  try {
+    const fd = new FormData();
+    if (customBlob) fd.append("file", customBlob, "ai_prev_reply.wav");
+    else if (state.recordedBlob) fd.append("file", state.recordedBlob, "mic_meow.wav");
+    else if (state.uploadedFile) fd.append("file", state.uploadedFile, state.uploadedFile.name);
+    else if (state.selectedDemoFilename) fd.append("demo_filename", state.selectedDemoFilename);
+    else throw new Error("请先录音、上传音频或点选一条内置真猫样本");
+
+    fd.append("reply_mood", $("#reply-mood-select").value);
+    fd.append("temperature", $("#conv-temp").value);
+    fd.append("cfg_scale", $("#conv-cfg").value);
+    fd.append("max_seconds", "2.1");
+
+    const res = await fetch("/api/converse", { method: "POST", body: fd });
+    if (!res.ok) {
+      const errObj = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(errObj.detail || res.statusText);
+    }
+    const data = await res.json();
+    const inp = data.input, rep = data.reply;
+
+    $("#conv-empty").style.display = "none";
+    $("#conv-result").style.display = "block";
+
+    $("#conv-in-audio").src = b64ToBlobUrl(inp.audio_b64).url;
+    $("#conv-in-meta").textContent = `${inp.duration_s}s · ${inp.n_tokens} tokens`;
+    if (inp.qwen_translation) {
+      $("#conv-in-qwen").style.display = "block";
+      $("#conv-in-qwen").innerHTML = `<div class="tb-head">🧠 QWEN3-0.6B + LORA 听译</div><div class="tb-quote">${escapeHtml(inp.qwen_translation)}</div>`;
+    } else {
+      $("#conv-in-qwen").style.display = "none";
+    }
+    const inCls = inp.classification;
+    $("#conv-in-bubble").innerHTML = `
+      <div class="tb-quote">${inCls.top_mood.emoji} ${inCls.top_mood.zh_name}（${Math.round(inCls.top_mood.prob * 100)}%）：“${escapeHtml(inCls.translation)}”</div>
+      <div class="tb-tip">🔬 行为学贴士：${escapeHtml(inCls.ethology_tip)}</div>
+    `;
+    $("#conv-in-ac").innerHTML = `
+      <div class="meta-chip">基频: <b>${inp.acoustic.pitch_hz || "—"} Hz</b></div>
+      <div class="meta-chip">语调: <b>${inp.acoustic.intonation}</b></div>
+      <div class="meta-chip">频谱重心: <b>${inp.acoustic.centroid_hz} Hz</b></div>
+    `;
+    drawSpectrogram($("#conv-in-spec"), inp.spectrogram);
+    renderProbList($("#conv-in-probs"), inCls.probabilities, 8);
+
+    const outMedia = b64ToBlobUrl(rep.audio_b64);
+    state.lastReplyB64 = rep.audio_b64;
+    const outAudio = $("#conv-out-audio");
+    outAudio.src = outMedia.url;
+    outAudio.play().catch(() => {});
+    $("#conv-out-meta").textContent = `${rep.duration_s}s · ${data.total_ms}ms · SEED ${rep.seed_used}`;
+    const outCls = rep.classification;
+    $("#conv-out-bubble").innerHTML = `
+      <div class="tb-quote">${escapeHtml(rep.reply_label)}</div>
+      <div class="tb-tip">分类器听后翻译：<b>${outCls.top_mood.emoji} ${outCls.top_mood.zh_name}</b>（${Math.round(outCls.top_mood.prob*100)}%）——“${escapeHtml(outCls.translation)}”</div>
+    `;
+    $("#conv-out-ac").innerHTML = `
+      <div class="meta-chip">续写 Tokens: <b>${rep.n_tokens}</b></div>
+      <div class="meta-chip">基频: <b>${rep.acoustic.pitch_hz || "—"} Hz</b></div>
+      <div class="meta-chip">语调: <b>${rep.acoustic.intonation}</b></div>
+    `;
+    drawSpectrogram($("#conv-out-spec"), rep.spectrogram);
+    const chained = inp.tokens.map((row, k) => [...row, -1, -1, ...rep.tokens[k]]);
+    drawTokens($("#conv-chain-tok"), chained, inp.tokens[0].length + 1);
+  } catch (err) {
+    showErr(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "💬 听声辨意 & 接话";
+  }
+}
+
+/* ---------- Lab Archive ---------- */
+function renderLabArchive(data) {
+  const ds = data.dataset_stats || {};
+  const gm = data.meowgpt_metrics || {};
+  const cm = data.classifier_metrics || {};
+  const tm = data.text2meow_metrics || {};
+  const mm = data.meow2text_metrics || {};
+
+  $("#lab-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-num">Qwen3-0.6B</div><div class="kpi-label">双向跨模态语言底座 (+4.59M LoRA)</div></div>
+    <div class="kpi"><div class="kpi-num">${((tm.total_params || gm.num_parameters || 0) / 1e6).toFixed(1)}M</div><div class="kpi-label">Text2MeowGPT 声学生成主干</div></div>
+    <div class="kpi"><div class="kpi-num">${ds.raw_total_clips || 0} / ${((ds.total_rvq_tokens || 0) / 1e6).toFixed(2)}M</div><div class="kpi-label">去重真猫切片 / EnCodec Tokens</div></div>
+    <div class="kpi"><div class="kpi-num">${((cm.best_val_acc || 0) * 100).toFixed(1)}%</div><div class="kpi-label">情绪分类器未见验证准确率</div></div>
+  `;
+
+  const gptSeries = [];
+  if (gm.history?.length) {
+    gptSeries.push({ name: "MeowGPT Train", color: "#f59e0b", values: gm.history.map(h => h.train_loss) });
+    gptSeries.push({ name: "MeowGPT Val", color: "#38bdf8", values: gm.history.map(h => h.val_loss) });
+  }
+  if (tm.history?.length) {
+    gptSeries.push({ name: "Text2Meow Val", color: "#34d399", values: tm.history.map(h => h.val_loss) });
+  }
+  if (gptSeries.length) drawLineChart($("#chart-gpt"), gptSeries);
+
+  $("#lab-gpt-details").innerHTML = `
+    <div class="meta-chip">MeowGPT Val: <b>${gm.best_val_loss || "—"}</b></div>
+    <div class="meta-chip">Text2Meow Val: <b>${tm.best_val_loss || "—"}</b> (${tm.unique_bilingual_texts || 0} 句双语语料)</div>
+    <div class="meta-chip">Meow2Text Qwen3-LoRA Val: <b>${mm.best_val_loss || "—"}</b></div>
+  `;
+
+  if (cm.history?.length) {
+    drawLineChart($("#chart-cls"), [
+      { name: "Val Accuracy", color: "#34d399", values: cm.history.map(h => h.val_acc) },
+      { name: "Val Macro-F1", color: "#fb7185", values: cm.history.map(h => h.val_macro_f1) },
+    ]);
+    $("#lab-cls-details").innerHTML = `
+      <div class="meta-chip">Best Val Acc: <b>${(cm.best_val_acc * 100).toFixed(1)}%</b></div>
+      <div class="meta-chip">Best Macro-F1: <b>${(cm.best_val_macro_f1 * 100).toFixed(1)}%</b></div>
+      <div class="meta-chip">AudioProjector: <b>${((mm.projector_params || 0) / 1e6).toFixed(2)}M</b></div>
+    `;
+  }
+
+  const srcs = ds.sources || {};
+  $("#lab-sources").innerHTML = `
+    <div>• <b>双向跨模态架构：</b>人话→猫语采用 <code>Qwen3-0.6B → 2-Layer Perceiver Cross-Attention Bridge → 13.8M Delay-Pattern Mini MeowGPT</code>；猫语→人话采用 <code>EnCodec 128-d Latents → 6x Strided Conv AudioProjector → Qwen3-0.6B + LoRA (r=16)</code>。</div>
+    <div>• <b>7 大互联网与视频猫叫来源：</b>${Object.entries(srcs).map(([k, v]) => `${k}: <code>${v}</code> 段`).join(" ｜ ")}</div>
+    <div>• <b>语料总量：</b>去重原始真猫录音 <code>${ds.raw_duration_minutes} 分钟</code>（增强后 <code>${ds.total_duration_minutes_with_aug} 分钟</code>），含 <code>${ds.natural_dialogue_pairs}</code> 组自然连续猫叫对话对。</div>
+  `;
+}
+
+/* ---------- Event Bindings ---------- */
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    $("#tab-" + btn.dataset.tab).classList.add("active");
+  };
+});
+
+document.querySelectorAll(".preset-chip").forEach((chip) => {
+  chip.onclick = () => {
+    $("#t2m-text").value = chip.dataset.text;
+    $("#t2m-split").checked = true;
+  };
+});
+
+$("#t2m-cfg").oninput = (e) => { $("#val-t2m-cfg").textContent = parseFloat(e.target.value).toFixed(1); };
+$("#t2m-temp").oninput = (e) => { $("#val-t2m-temp").textContent = parseFloat(e.target.value).toFixed(2); };
+$("#t2m-dur").oninput = (e) => { $("#val-t2m-dur").textContent = parseFloat(e.target.value).toFixed(1) + "s"; };
+$("#gen-temp").oninput = (e) => { $("#val-temp").textContent = parseFloat(e.target.value).toFixed(2); };
+$("#gen-cfg").oninput = (e) => { $("#val-cfg").textContent = parseFloat(e.target.value).toFixed(1); };
+$("#conv-temp").oninput = (e) => { $("#val-conv-temp").textContent = parseFloat(e.target.value).toFixed(2); };
+$("#conv-cfg").oninput = (e) => { $("#val-conv-cfg").textContent = parseFloat(e.target.value).toFixed(1); };
+
+$("#btn-t2m").onclick = runTextToMeow;
+$("#btn-m2t").onclick = runMeowToText;
+$("#btn-generate").onclick = runGenerate;
+$("#btn-ref-demo").onclick = playReferenceDemo;
+$("#btn-rec").onclick = () => toggleRecording("conv");
+$("#btn-m2t-rec").onclick = () => toggleRecording("m2t");
+$("#btn-converse").onclick = () => runConverse(null);
+$("#btn-loop-cat").onclick = () => {
+  if (!state.lastReplyB64) return;
+  const { blob } = b64ToBlobUrl(state.lastReplyB64);
+  $("#input-source-status").textContent = "🔁 赛博互喵中：将 AI 上一句回话作为新输入继续对线...";
+  runConverse(blob);
+};
+
+$("#file-upload").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  state.uploadedFile = f; state.recordedBlob = null; state.selectedDemoFilename = null;
+  document.querySelectorAll("#converse-demos .demo-chip").forEach(el => el.classList.remove("active"));
+  $("#input-source-status").textContent = `📁 已选择上传音频：${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+};
+
+$("#m2t-file").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  state.m2tFile = f; state.m2tBlob = null; state.m2tDemoFilename = null;
+  document.querySelectorAll("#m2t-demos .demo-chip").forEach(el => el.classList.remove("active"));
+  $("#m2t-src-status").textContent = `📁 已选择上传音频：${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+};
+
+bindTokenHover($("#gen-tok-canvas"), $("#gen-tok-hover"));
+bindTokenHover($("#t2m-tok"), $("#t2m-tok-hover"));
+loadInfo().catch(err => showErr("加载模型状态失败：" + err.message));
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "best_loss": 3.7063,
+  "elapsed_s": 218.2,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 4.1489,
+      "cb0_loss": 3.4225
+    },
+    {
+      "epoch": 2,
+      "loss": 4.0402,
+      "cb0_loss": 3.2771
+    },
+    {
+      "epoch": 3,
+      "loss": 3.9665,
+      "cb0_loss": 3.2109
+    },
+    {
+      "epoch": 4,
+      "loss": 3.9303,
+      "cb0_loss": 3.1626
+    },
+    {
+      "epoch": 5,
+      "loss": 3.8781,
+      "cb0_loss": 3.1168
+    },
+    {
+      "epoch": 6,
+      "loss": 3.8405,
+      "cb0_loss": 3.0745
+    },
+    {
+      "epoch": 7,
+      "loss": 3.8118,
+      "cb0_loss": 3.0196
+    },
+    {
+      "epoch": 8,
+      "loss": 3.7403,
+      "cb0_loss": 2.9528
+    },
+    {
+      "epoch": 9,
+      "loss": 3.7312,
+      "cb0_loss": 2.9509
+    },
+    {
+      "epoch": 10,
+      "loss": 3.7063,
+      "cb0_loss": 2.9039
+    }
+  ]
+}

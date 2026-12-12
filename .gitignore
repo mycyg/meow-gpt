@@ -1,0 +1,25 @@
+# Python / venv
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Raw, demo & intermediate audio corpora (DO NOT push third-party raw audio / YouTube clips to GitHub!)
+data/
+
+# Large model checkpoints (host via GitHub Releases or Hugging Face Hub instead of git)
+checkpoints/*.pt
+
+# Portable Android SDK & build artifacts
+.android-tools/
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/models/*.onnx
+android/app/src/main/assets/models/*.onnx.data
+android/app/src/main/assets/models/*.bin
+android/app/src/main/assets/models/qwen3_vocab.json
+android/app/src/main/assets/models/qwen3_merges.txt
+android/app/*.jks
+dist/

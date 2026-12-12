@@ -1,0 +1,130 @@
+{
+  "n_cases": 10,
+  "top1_alignment_acc": 0.6,
+  "top2_alignment_acc": 1.0,
+  "avg_cycle_consistency_pct": 75.7,
+  "avg_snr_db": 36.6,
+  "elapsed_s": 75.7,
+  "cases": [
+    {
+      "expected": "food",
+      "text": "乖宝过来吃罐头啦！今天加了个鸡肉冻干！",
+      "top_back_key": "affection",
+      "top_back_zh": "撒娇呼噜",
+      "top1_hit": false,
+      "top2_hit": true,
+      "cycle_pct": 66.0,
+      "snr_db": 66.6,
+      "dur_s": 1.6,
+      "qwen_back": "【撒娇呼噜】“嗯噜～见到你真开心，蹭蹭你！”"
+    },
+    {
+      "expected": "affection",
+      "text": "小可爱快到我怀里来贴贴，呼噜呼噜睡大觉",
+      "top_back_key": "affection",
+      "top_back_zh": "撒娇呼噜",
+      "top1_hit": true,
+      "top2_hit": true,
+      "cycle_pct": 92.9,
+      "snr_db": 23.3,
+      "dur_s": 1.6,
+      "qwen_back": "【撒娇呼噜】“嗯噜～见到你真开心，蹭蹭你！”"
+    },
+    {
+      "expected": "isolation",
+      "text": "屋里还有人吗？怎么把门关上了，快放我进去！",
+      "top_back_key": "isolation",
+      "top_back_zh": "独处喊人",
+      "top1_hit": true,
+      "top2_hit": true,
+      "cycle_pct": 87.9,
+      "snr_db": 16.0,
+      "dur_s": 1.13,
+      "qwen_back": "【独处喊人】“一只猫待着好无聊啊，快来瞅我一眼。”"
+    },
+    {
+      "expected": "brushing",
+      "text": "过来给你梳梳毛，顺便挠挠下巴和耳后",
+      "top_back_key": "brushing",
+      "top_back_zh": "互动/求撸",
+      "top1_hit": true,
+      "top2_hit": true,
+      "cycle_pct": 87.0,
+      "snr_db": 29.9,
+      "dur_s": 1.6,
+      "qwen_back": "【互动/求撸】“行了行了，梳得差不多了，再梳我可要抱手轻咬了。”"
+    },
+    {
+      "expected": "hunting",
+      "text": "快看窗外！飞来一只大胖鸽子，快去抓它！",
+      "top_back_key": "affection",
+      "top_back_zh": "撒娇呼噜",
+      "top1_hit": false,
+      "top2_hit": true,
+      "cycle_pct": 40.6,
+      "snr_db": 37.6,
+      "dur_s": 1.6,
+      "qwen_back": "【撒娇呼噜】“小马达已启动，今天允许你多吸两口。”"
+    },
+    {
+      "expected": "yowl",
+      "text": "今天加班写周报好累好委屈啊，好难过",
+      "top_back_key": "angry",
+      "top_back_zh": "炸毛对线",
+      "top1_hit": false,
+      "top2_hit": true,
+      "cycle_pct": 65.6,
+      "snr_db": 15.2,
+      "dur_s": 1.6,
+      "qwen_back": "【炸毛对线】“今天高低得跟你掰头一下，别拦着我！”"
+    },
+    {
+      "expected": "warning",
+      "text": "警告你！站住别过来，不许再挠沙发！",
+      "top_back_key": "warning",
+      "top_back_zh": "警戒哈气",
+      "top1_hit": true,
+      "top2_hit": true,
+      "cycle_pct": 95.7,
+      "snr_db": 46.5,
+      "dur_s": 1.6,
+      "qwen_back": "【警戒哈气】“哈——！这东西看着不对劲，离我远点！”"
+    },
+    {
+      "expected": "angry",
+      "text": "气死我了！滚出我的地盘，今天高低跟你干一架！",
+      "top_back_key": "angry",
+      "top_back_zh": "炸毛对线",
+      "top1_hit": true,
+      "top2_hit": true,
+      "cycle_pct": 84.9,
+      "snr_db": 20.8,
+      "dur_s": 1.6,
+      "qwen_back": "【炸毛对线】“极度暴躁模式！建议两脚兽立刻撤离战区。”"
+    },
+    {
+      "expected": "food",
+      "text": "Come here sweetie, time for dinner and tuna treats!",
+      "top_back_key": "brushing",
+      "top_back_zh": "互动/求撸",
+      "top1_hit": false,
+      "top2_hit": true,
+      "cycle_pct": 41.4,
+      "snr_db": 95.6,
+      "dur_s": 1.6,
+      "qwen_back": "【互动/求撸】“嗯～再往耳后挠两下，就这儿！”"
+    },
+    {
+      "expected": "affection",
+      "text": "Good night kitty, come cuddle and purr on my lap.",
+      "top_back_key": "affection",
+      "top_back_zh": "撒娇呼噜",
+      "top1_hit": true,
+      "top2_hit": true,
+      "cycle_pct": 94.7,
+      "snr_db": 14.9,
+      "dur_s": 1.6,
+      "qwen_back": "【撒娇呼噜】“嗯噜～见到你真开心，蹭蹭你！”"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# License Overview — Mini MeowGPT × Qwen3 (Non-Commercial / 非商业开源许可)
+
+Copyright (c) 2026 Mini MeowGPT Contributors. All rights reserved for commercial licensing.
+
+## 1. Source Code License (Non-Commercial Only)
+
+The original source code in this repository (Python training/inference pipeline, Web Studio frontend, and Android Jetpack Compose / ONNX Runtime app) is licensed under the **PolyForm Noncommercial License 1.0.0**.
+
+- Official license text: https://polyformproject.org/licenses/noncommercial/1.0.0/
+- Summary of permitted uses: personal study, hobby experimentation, academic/non-commercial research, and non-commercial redistribution with attribution under the same terms.
+- Commercial restriction: **Any direct or indirect commercial use is strictly prohibited without prior written authorization from the copyright holder.** See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) for commercial licensing inquiries.
+
+## 2. Self-Trained Model Weights License
+
+Model checkpoints and exported ONNX weights trained by this project (`meowgpt_kv.onnx`, `cat_classifier.onnx`, `text_aligner.onnx`, `text2meow_qwen3.pt`, `meow2text_qwen3_lora.pt`) are released under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**.
+
+- Official license text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+## 3. Third-Party Upstream Components
+
+- **Qwen/Qwen3-0.6B** & **Meow-10K**: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+- **Meta EnCodec 24kHz**: CC BY-NC 4.0
+- **CatMeows / ESC-50**: CC BY-NC (non-commercial research datasets; raw audio files are **not** included in this repository)
+- **ONNX Runtime Mobile / Jetpack Compose / FastAPI / PyTorch**: MIT / Apache-2.0 / BSD-3-Clause
